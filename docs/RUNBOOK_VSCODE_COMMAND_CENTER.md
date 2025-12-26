@@ -153,3 +153,33 @@ VS Code Source Control / GitHub Desktopで：
 ### 10.4 ドキュメント化
 > `automation/` を読んで、セットアップ手順と運用Runbookを `docs/` に更新して。  
 > 端末が変わっても復帰できる運用（docs/ai中心）を最優先で。
+
+---
+
+## 中断・別PCで再開（Resume手順）
+### 前提
+- “続き”は会話履歴ではなく repo（Git + docs/ai）で復元する。
+- 別PCで再開するには、作業ブランチがリモートにpushされていることが必須。
+
+### A) 中断する前（30秒チェック）
+1. `docs/ai/TODO.md` を更新（次にやることが1〜3項目で分かる状態）
+2. 小さくコミット（途中でもOK、1コミット=1意図）
+3. 作業ブランチを push（GitHubに上げる）
+※推奨：PRをDraftで作る
+
+### B) 別PCで再開（最短）
+1. repoを clone/pull
+2. `scripts/setup` を実行（端末ごとに一度だけ）
+3. 作業ブランチに切り替える（またはTODO冒頭のCurrent Branchを見る）
+4. Codexに再開プロンプトを投げる
+
+### 再開プロンプト（固定）
+> `docs/ai/BRIEF.md` と `docs/ai/PLAN.md` と `docs/ai/TODO.md` を読んで、前回の続きから進めて。  
+> 作業ブランチは `docs/ai/TODO.md` の `Current Branch:` を使って。  
+> TODOの上から順に、実装→実行確認→コミット→TODO更新まで進めて。
+
+---
+
+## 開始儀式（新規PJ開始の最初の一言）
+Codexにこれだけ言えばよい：
+> では開発を始めて。`docs/ai/BRIEF.md` を読み、足りない点だけ質問して、`PLAN.md`/`TEST_PLAN.md`/`TODO.md` を作成し、TODO順に進めて。
