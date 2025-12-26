@@ -1,3 +1,4 @@
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -20,12 +21,18 @@ def normalize_url(raw_url: str) -> str:
     return urlunsplit(parts._replace(query=urlencode(filtered, doseq=True)))
 
 
-def build_output_path(outdir: Path, index: int) -> Path:
-    return outdir / f"{index:03}.png"
+def build_output_path(outdir: Path, index: int, prefix: str) -> Path:
+    return outdir / f"{prefix}{index:03}.png"
 
 
-def main(url_template: str, start: int, end: int, outdir: Path):
+def build_test_prefix() -> str:
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    return f"test_{Path(__file__).stem}_{timestamp}_"
+
+
+def main(url_template: str, start: int, end: int, outdir: Path, test_mode: bool):
     outdir.mkdir(parents=True, exist_ok=True)
+    prefix = build_test_prefix() if test_mode else ""
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1400, "height": 900})
@@ -33,7 +40,10 @@ def main(url_template: str, start: int, end: int, outdir: Path):
             rendered_url = url_template.format(page=page_number)
             normalized_url = normalize_url(rendered_url)
             page.goto(normalized_url, wait_until="domcontentloaded")
-            page.screenshot(path=str(build_output_path(outdir, index)), full_page=True)
+            page.screenshot(
+                path=str(build_output_path(outdir, index, prefix)),
+                full_page=True,
+            )
         browser.close()
 
 if __name__ == "__main__":
@@ -44,9 +54,10 @@ if __name__ == "__main__":
     parser.add_argument("--start", type=int, required=True)
     parser.add_argument("--end", type=int, required=True)
     parser.add_argument("--outdir", default="out")
+    parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
 
     if args.start > args.end:
         raise SystemExit("--start must be <= --end")
 
-    main(args.url_template, args.start, args.end, Path(args.outdir))
+    main(args.url_template, args.start, args.end, Path(args.outdir), args.test)
